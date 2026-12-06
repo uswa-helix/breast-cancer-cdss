@@ -1,0 +1,19 @@
+{
+    "patient_id": "Patient_B",
+    "clinical_scenario": "Stage 1 Triage Exit (Healthy / Routine Screening)",
+    "demographics": {
+        "age": 29,
+        "family_history": false,
+        "duration_weeks": 0,
+        "has_symptoms": false
+    },
+    "responses": {
+        "lump": false,
+        "nipple_changes": false,
+        "skin_changes": false,
+        "pain": false,
+        "size_change": false
+    },
+    "expected_stage_1_urgency": "LOW / ROUTINE",
+    "expected_final_diagnosis": "Routine Screening (Exited at Stage 1)"
+}

@@ -1,0 +1,5 @@
+patient_id,stage_1_urgency,mammo_prob,histo_prob,expected_diagnosis
+Patient_A,HIGH / URGENT,0.4229,0.7759,Malignant (Urgent Oncology Referral)
+Patient_B,LOW / ROUTINE,,,Routine Screening (Exited at Stage 1)
+Patient_C,MODERATE,0.2742,,Benign on Imaging (Exited at Stage 2 — Biopsy Spared)
+Patient_D,HIGH / ESCALATED,0.4395,0.092,Benign (Biopsy Rules Out Mammogram False Positive)

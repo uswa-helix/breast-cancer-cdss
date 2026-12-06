@@ -1,0 +1,25 @@
+{
+    "patient_id": "Patient_A",
+    "clinical_scenario": "Full Malignant Pathway (Confirmed Malignancy)",
+    "demographics": {
+        "age": 54,
+        "family_history": true,
+        "duration_weeks": 6,
+        "has_symptoms": true
+    },
+    "responses": {
+        "lump": true,
+        "nipple_changes": false,
+        "skin_changes": true,
+        "pain": false,
+        "size_change": false
+    },
+    "expected_stage_1_urgency": "HIGH / URGENT",
+    "expected_final_diagnosis": "Malignant (Urgent Oncology Referral)",
+    "mammogram_file": "Patient_A_mammogram.jpg",
+    "mammogram_ground_truth": "MALIGNANT",
+    "mammogram_pred_prob": 0.4229,
+    "histopathology_file": "Patient_A_histopathology.png",
+    "histopathology_ground_truth": "MALIGNANT",
+    "histopathology_pred_prob": 0.7759
+}

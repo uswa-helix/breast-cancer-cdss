@@ -1,0 +1,25 @@
+{
+    "patient_id": "Patient_D",
+    "clinical_scenario": "Stage 3 False-Positive Rescue (Biopsy Overrides Mammogram)",
+    "demographics": {
+        "age": 49,
+        "family_history": true,
+        "duration_weeks": 5,
+        "has_symptoms": true
+    },
+    "responses": {
+        "lump": false,
+        "nipple_changes": false,
+        "skin_changes": false,
+        "pain": false,
+        "size_change": true
+    },
+    "expected_stage_1_urgency": "HIGH / ESCALATED",
+    "expected_final_diagnosis": "Benign (Biopsy Rules Out Mammogram False Positive)",
+    "mammogram_file": "Patient_D_mammogram.jpg",
+    "mammogram_ground_truth": "BENIGN",
+    "mammogram_pred_prob": 0.4395,
+    "histopathology_file": "Patient_D_histopathology.png",
+    "histopathology_ground_truth": "BENIGN",
+    "histopathology_pred_prob": 0.092
+}

@@ -1,0 +1,22 @@
+{
+    "patient_id": "Patient_C",
+    "clinical_scenario": "Stage 2 Radiology Clearance Exit (Biopsy Avoided)",
+    "demographics": {
+        "age": 44,
+        "family_history": false,
+        "duration_weeks": 2,
+        "has_symptoms": true
+    },
+    "responses": {
+        "lump": false,
+        "nipple_changes": false,
+        "skin_changes": false,
+        "pain": true,
+        "size_change": false
+    },
+    "expected_stage_1_urgency": "MODERATE",
+    "expected_final_diagnosis": "Benign on Imaging (Exited at Stage 2 \u2014 Biopsy Spared)",
+    "mammogram_file": "Patient_C_mammogram.jpg",
+    "mammogram_ground_truth": "BENIGN",
+    "mammogram_pred_prob": 0.2742
+}

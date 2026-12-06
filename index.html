@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tri-Modal Breast Cancer CDSS</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --border: #dce3ed;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.35rem 2rem;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.18);
+    }
+    header h1 { margin: 0; font-size: 1.42rem; }
+    header p { margin: 0.25rem 0 0; font-size: 0.88rem; opacity: 0.9; }
+    .container {
+      max-width: 1120px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { margin: 0; font-size: 1rem; color: var(--primary); }
+    .case-controls {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr auto auto 1.4fr auto auto;
+      gap: 0.55rem;
+      align-items: end;
+    }
+    @media (max-width: 960px) {
+      .case-controls { grid-template-columns: 1fr 1fr; }
+    }
+    .override-row {
+      margin-top: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .patient-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.75rem;
+    }
+    .patient-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .patient-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .patient-btn.active {
+      border-color: var(--primary);
+      background: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.15);
+    }
+    .patient-btn strong { display: block; font-size: 0.92rem; color: var(--primary); }
+    .patient-btn span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .active-banner {
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      border-radius: 4px;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.35rem;
+      transition: opacity 0.2s ease;
+    }
+    .stage-card.locked {
+      opacity: 0.52;
+      pointer-events: none;
+      background: #f8fafc;
+    }
+    .stage-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.1rem;
+      gap: 0.5rem;
+    }
+    .stage-title h3 { margin: 0; font-size: 1.08rem; }
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge.unlocked { background: #dbeafe; color: #1e40af; }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    label.field { display: flex; flex-direction: column; font-size: 0.82rem; font-weight: 600; gap: 0.3rem; }
+    input[type="text"], input[type="number"], select, input[type="file"] {
+      padding: 0.48rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .symptom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin: 0.85rem 0 1.2rem;
+    }
+    .symptom-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .symptom-item input { margin-top: 0.22rem; transform: scale(1.15); }
+    button.action-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.action-btn:hover { background: var(--primary-hover); }
+    button.action-btn:disabled { opacity: 0.6; cursor: wait; }
+    button.secondary-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary-btn:hover { border-color: var(--primary); color: var(--primary); }
+    button.danger-outline-btn {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .imaging-layout {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .imaging-layout { grid-template-columns: 1fr; } }
+    .dual-preview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    .preview-box {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 0.55rem;
+      text-align: center;
+      background: #f8fafc;
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 165px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .preview-box span { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; }
+    .result-box {
+      margin-top: 1.1rem;
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      border-left: 5px solid var(--primary);
+      background: #f1f5f9;
+      display: none;
+    }
+    .result-box.danger { background: var(--danger-bg); border-left-color: var(--danger); color: #7f1d1d; }
+    .result-box.warn { background: var(--warn-bg); border-left-color: var(--warn); color: #78350f; }
+    .result-box.success { background: var(--success-bg); border-left-color: var(--success); color: #064e3b; }
+    .result-box h4 { margin: 0 0 0.35rem; font-size: 0.98rem; }
+    .result-box p { margin: 0.25rem 0; font-size: 0.88rem; white-space: pre-line; }
+    .meter {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      margin: 0.65rem 0 0.4rem;
+    }
+    .meter-fill { height: 100%; transition: width 0.35s ease; }
+    .meter-threshold {
+      position: absolute;
+      left: 30%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #0f172a;
+    }
+    .final-banner {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 10px;
+      padding: 1.35rem 1.5rem;
+      margin-top: 1.5rem;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .final-banner h3 { margin: 0 0 0.35rem; font-size: 1.12rem; }
+    .final-banner p { margin: 0; font-size: 0.92rem; opacity: 0.92; max-width: 760px; }
+    .print-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 7px;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #e2e8f0; }
+
+    /* PRINTABLE CLINICAL REPORT SHEET (Hidden on screen, formatted for paper/PDF on print) */
+    #printableReport {
+      display: none;
+    }
+    @media print {
+      @page { margin: 14mm; }
+      html, body {
+        color-scheme: light !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt;
+      }
+      header, .container { display: none !important; }
+      #printableReport {
+        display: block !important;
+        width: 100%;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .rep-header {
+        border-bottom: 2px solid #0f4c81;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .rep-header h1 { margin: 0; font-size: 16pt; color: #0f4c81; }
+      .rep-header p { margin: 2px 0 0; font-size: 9pt; color: #475569; }
+      .rep-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 14px;
+        font-size: 9.5pt;
+      }
+      .rep-section {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        page-break-inside: avoid;
+      }
+      .rep-section h2 {
+        margin: 0 0 6px;
+        font-size: 11.5pt;
+        color: #0f4c81;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 4px;
+      }
+      .rep-images {
+        display: flex;
+        gap: 16px;
+        margin-top: 8px;
+      }
+      .rep-img-box {
+        text-align: center;
+        border: 1px solid #e2e8f0;
+        padding: 6px;
+        border-radius: 4px;
+      }
+      .rep-img-box img {
+        width: 155px;
+        height: 155px;
+        object-fit: contain;
+        display: block;
+      }
+      .rep-img-box span { font-size: 8.5pt; color: #475569; }
+      .rep-verdict {
+        border: 2px solid #0f172a;
+        background: #f1f5f9;
+        padding: 12px;
+        border-radius: 6px;
+        margin-top: 10px;
+        page-break-inside: avoid;
+      }
+      .rep-footer {
+        margin-top: 18px;
+        border-top: 1px solid #94a3b8;
+        padding-top: 8px;
+        font-size: 8.5pt;
+        color: #475569;
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tri-Modal Breast Cancer Clinical Decision Support System</h1>
+    <p>Sequential Clinical Gating &bull; Grad-CAM Visual Explainability &bull; Asynchronous Case Registry</p>
+  </header>
+
+  <div class="container">
+    <!-- Asynchronous Multi-Day Patient Case Registry -->
+    <section class="panel-card">
+      <div class="panel-header">
+        <h2>Patient Case Registry (Multi-Day Asynchronous Workflow)</h2>
+        <span id="saveStatusMsg" style="font-size:0.82rem; color:var(--success); font-weight:600;"></span>
+      </div>
+      <div class="case-controls">
+        <label class="field">
+          Case ID / MRN
+          <input type="text" id="caseIdInput" placeholder="e.g., PT-2026-01" />
+        </label>
+        <label class="field">
+          Patient Name / Label
+          <input type="text" id="patientNameInput" placeholder="Optional identifier" />
+        </label>
+        <button class="action-btn" onclick="saveCurrentCase(true)">Save Progress</button>
+        <button class="secondary-btn" onclick="resetWorkflow(true)">New Case</button>
+        <label class="field">
+          Resume Saved Case Queue
+          <select id="savedCasesSelect">
+            <option value="">-- Select a saved case --</option>
+          </select>
+        </label>
+        <button class="secondary-btn" onclick="loadSelectedCase()">Load Case</button>
+        <button class="danger-outline-btn" onclick="deleteSelectedCase()">Delete</button>
+      </div>
+      <div class="override-row">
+        <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+          <input type="checkbox" id="directOverrideToggle" onchange="applyDirectOverride()" />
+          <span><strong>Clinician Direct-Entry Override:</strong> Unlock Stage 2 &amp; Stage 3 immediately (for external radiology/pathology referrals)</span>
+        </label>
+        <span>Tip: Enter a Case ID to auto-save every stage to <code>cases.db</code></span>
+      </div>
+    </section>
+
+    <!-- Matched-Phenotype Virtual Patient Selector -->
+    <section class="panel-card">
+      <div class="panel-header">
+        <h2>Matched-Phenotype Virtual Test Cohort (Instant Demo Cases)</h2>
+        <button class="secondary-btn" onclick="resetWorkflow(true)">Clear Preset</button>
+      </div>
+      <div class="patient-grid" id="patientGrid"></div>
+      <div class="active-banner" id="activeBanner"></div>
+    </section>
+
+    <!-- STAGE 1 -->
+    <section class="stage-card" id="stage1Card">
+      <div class="stage-title">
+        <h3>Stage 1: Clinical Symptom &amp; Risk Triage</h3>
+        <span class="badge unlocked">Active Entry Gate</span>
+      </div>
+
+      <div class="form-row">
+        <label class="field">
+          Patient Age (years)
+          <input type="number" id="age" value="45" min="18" max="110" />
+        </label>
+        <label class="field">
+          Strong Family History / BRCA Mutation
+          <select id="family_history">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+        <label class="field">
+          Symptom Duration (weeks)
+          <input type="number" id="duration_weeks" value="0" min="0" max="260" />
+        </label>
+      </div>
+
+      <div class="symptom-list">
+        <label class="symptom-item">
+          <input type="checkbox" id="lump" />
+          <span>1. New, hard, or painless lump in the breast or underarm area</span>
+        </label>
+        <label class="symptom-item">
+          <input type="checkbox" id="nipple_changes" />
+          <span>2. Nipple changes (inversion/pulling inward or unexpected fluid/bloody discharge)</span>
+        </label>
+        <label class="symptom-item">
+          <input type="checkbox" id="skin_changes" />
+          <span>3. Skin changes (dimpling, puckering, redness, or peau d'orange texture)</span>
+        </label>
+        <label class="symptom-item">
+          <input type="checkbox" id="pain" />
+          <span>4. Persistent, unexplained breast pain unrelated to menstrual cycle</span>
+        </label>
+        <label class="symptom-item">
+          <input type="checkbox" id="size_change" />
+          <span>5. Sudden or unexplained change in overall breast size or shape</span>
+        </label>
+      </div>
+
+      <button class="action-btn" id="btnStage1" onclick="submitStage1()">Evaluate Stage 1 Triage</button>
+      <div class="result-box" id="stage1Result"></div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section class="stage-card locked" id="stage2Card">
+      <div class="stage-title">
+        <h3>Stage 2: Mammography Screening (EfficientNetV2B0 &bull; 300&times;300)</h3>
+        <span class="badge" id="stage2Badge">Locked (Requires Stage 1 Referral)</span>
+      </div>
+
+      <div class="imaging-layout">
+        <div>
+          <label class="field" style="margin-bottom: 1rem;">
+            Upload Mammogram ROI Scan (or use pre-loaded virtual patient scan)
+            <input type="file" id="mammoFile" accept="image/*" onchange="previewLocalFile(this, 'mammoPreview', 'mammoCaption')" />
+          </label>
+          <button class="action-btn" id="btnStage2" onclick="submitStage2()">Run Mammography Classifier + Grad-CAM</button>
+          <div class="result-box" id="stage2Result"></div>
+        </div>
+        <div class="dual-preview">
+          <div class="preview-box">
+            <img id="mammoPreview" style="display:none;" alt="Mammogram preview" />
+            <span id="mammoCaption">Input Scan</span>
+          </div>
+          <div class="preview-box">
+            <img id="mammoGradcam" style="display:none;" alt="Mammogram Grad-CAM" />
+            <span id="mammoGradcamCaption">Grad-CAM Attention</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section class="stage-card locked" id="stage3Card">
+      <div class="stage-title">
+        <h3>Stage 3: Histopathology Biopsy Confirmation (EfficientNetV2B0 &bull; 5-Pass TTA)</h3>
+        <span class="badge" id="stage3Badge">Locked (Requires Stage 2 Suspicious Finding &ge; 30%)</span>
+      </div>
+
+      <div class="imaging-layout">
+        <div>
+          <label class="field" style="margin-bottom: 1rem;">
+            Upload Histopathology Biopsy Slide (or use pre-loaded virtual patient slide)
+            <input type="file" id="histoFile" accept="image/*" onchange="previewLocalFile(this, 'histoPreview', 'histoCaption')" />
+          </label>
+          <button class="action-btn" id="btnStage3" onclick="submitStage3()">Run 5-Pass TTA + Grad-CAM</button>
+          <div class="result-box" id="stage3Result"></div>
+        </div>
+        <div class="dual-preview">
+          <div class="preview-box">
+            <img id="histoPreview" style="display:none;" alt="Histopathology preview" />
+            <span id="histoCaption">Input Biopsy Slide</span>
+          </div>
+          <div class="preview-box">
+            <img id="histoGradcam" style="display:none;" alt="Histopathology Grad-CAM" />
+            <span id="histoGradcamCaption">Grad-CAM Attention</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CLINICAL VERDICT BANNER -->
+    <div class="final-banner" id="finalBanner">
+      <div>
+        <h3 id="finalTitle"></h3>
+        <p id="finalDesc"></p>
+      </div>
+      <button class="print-btn" onclick="printClinicalReport()">Print / Export Clinical Report (PDF)</button>
+    </div>
+  </div>
+
+  <!-- HIDDEN PRINT-ONLY REPORT CONTAINER -->
+  <div id="printableReport"></div>
+
+  <script>
+    let virtualPatients = [];
+    let selectedPatient = null;
+
+    let caseState = {
+      stage1: null,
+      stage2: null,
+      stage3: null,
+      finalVerdict: null,
+    };
+
+    async function loadPatients() {
+      const res = await fetch("/api/patients");
+      const data = await res.json();
+      virtualPatients = data.patients || [];
+      const grid = document.getElementById("patientGrid");
+      grid.innerHTML = "";
+
+      virtualPatients.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.className = "patient-btn";
+        btn.id = `btn_${p.patient_id}`;
+        btn.innerHTML = `<strong>${p.patient_id.replace("_", " ")}</strong><span>${p.clinical_scenario}</span>`;
+        btn.onclick = () => selectPatient(p.patient_id);
+        grid.appendChild(btn);
+      });
+    }
+
+    async function refreshCasesQueue() {
+      const res = await fetch("/api/cases");
+      const data = await res.json();
+      const select = document.getElementById("savedCasesSelect");
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">-- Select a saved case --</option>';
+      (data.cases || []).forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.case_id;
+        const namePart = c.patient_name ? ` (${c.patient_name})` : "";
+        opt.textContent = `${c.case_id}${namePart} — ${c.status} [${c.updated_at}]`;
+        select.appendChild(opt);
+      });
+      if (currentVal) select.value = currentVal;
+    }
+
+    function computeWorkflowStatus() {
+      if (caseState.stage3) {
+        return caseState.stage3.malignant
+          ? "Stage 3 Complete — Confirmed Malignant"
+          : "Stage 3 Complete — Confirmed Benign";
+      }
+      if (caseState.stage2) {
+        return caseState.stage2.recommend_biopsy
+          ? "Stage 2 Complete — Biopsy Pending"
+          : "Stage 2 Complete — Benign Cleared";
+      }
+      if (caseState.stage1) {
+        return caseState.stage1.result.recommend_mammogram
+          ? "Stage 1 Complete — Mammogram Pending"
+          : "Stage 1 Complete — Routine Screening";
+      }
+      return "Initialized";
+    }
+
+    async function saveCurrentCase(manualClick = false) {
+      let cid = document.getElementById("caseIdInput").value.trim();
+      if (!cid) {
+        if (!manualClick) return;
+        cid = "CASE-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Math.floor(100 + Math.random() * 900);
+        document.getElementById("caseIdInput").value = cid;
+      }
+
+      const payload = {
+        case_id: cid,
+        patient_name: document.getElementById("patientNameInput").value.trim(),
+        status: computeWorkflowStatus(),
+        state: caseState,
+      };
+
+      const res = await fetch("/api/cases/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const msg = document.getElementById("saveStatusMsg");
+        msg.textContent = `Saved ${cid} (${payload.status})`;
+        setTimeout(() => { msg.textContent = ""; }, 4000);
+        await refreshCasesQueue();
+        document.getElementById("savedCasesSelect").value = cid;
+      }
+    }
+
+    async function loadSelectedCase() {
+      const cid = document.getElementById("savedCasesSelect").value;
+      if (!cid) {
+        alert("Please choose a saved case from the dropdown first.");
+        return;
+      }
+      const res = await fetch(`/api/cases/${encodeURIComponent(cid)}`);
+      if (!res.ok) {
+        alert("Could not load the selected case.");
+        return;
+      }
+      const record = await res.json();
+      resetWorkflow(true);
+
+      document.getElementById("caseIdInput").value = record.case_id;
+      document.getElementById("patientNameInput").value = record.patient_name || "";
+      caseState = record.state || { stage1: null, stage2: null, stage3: null, finalVerdict: null };
+
+      if (caseState.stage1) {
+        const inp = caseState.stage1.inputs;
+        document.getElementById("age").value = inp.age;
+        document.getElementById("family_history").value = String(inp.family_history);
+        document.getElementById("duration_weeks").value = inp.duration_weeks;
+        ["lump", "nipple_changes", "skin_changes", "pain", "size_change"].forEach((k) => {
+          document.getElementById(k).checked = Boolean(inp[k]);
+        });
+        renderStage1UI(caseState.stage1.result);
+      }
+
+      if (caseState.stage2) {
+        unlockStage("stage2Card", "stage2Badge", "Unlocked • Mammography Recorded");
+        renderStage2UI(caseState.stage2);
+      }
+
+      if (caseState.stage3) {
+        unlockStage("stage3Card", "stage3Badge", "Unlocked • Biopsy Recorded");
+        renderStage3UI(caseState.stage3);
+      }
+
+      if (caseState.finalVerdict) {
+        showFinalVerdict(caseState.finalVerdict.title, caseState.finalVerdict.desc);
+      }
+    }
+
+    async function deleteSelectedCase() {
+      const cid = document.getElementById("savedCasesSelect").value;
+      if (!cid) return;
+      await fetch(`/api/cases/${encodeURIComponent(cid)}`, { method: "DELETE" });
+      await refreshCasesQueue();
+    }
+
+    function applyDirectOverride() {
+      const enabled = document.getElementById("directOverrideToggle").checked;
+      if (enabled) {
+        unlockStage("stage2Card", "stage2Badge", "Unlocked via Direct Referral Override");
+        unlockStage("stage3Card", "stage3Badge", "Unlocked via Direct Referral Override");
+      } else {
+        if (!caseState.stage1 || !caseState.stage1.result.recommend_mammogram) {
+          lockStage("stage2Card", "stage2Badge", "Locked (Requires Stage 1 Referral)");
+        }
+        if (!caseState.stage2 || !caseState.stage2.recommend_biopsy) {
+          lockStage("stage3Card", "stage3Badge", "Locked (Requires Stage 2 Suspicious Finding ≥ 30%)");
+        }
+      }
+    }
+
+    function selectPatient(pid) {
+      resetWorkflow(false);
+      selectedPatient = virtualPatients.find((p) => p.patient_id === pid);
+      if (!selectedPatient) return;
+
+      document.querySelectorAll(".patient-btn").forEach((b) => b.classList.remove("active"));
+      const activeBtn = document.getElementById(`btn_${pid}`);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const d = selectedPatient.demographics;
+      const r = selectedPatient.responses;
+      document.getElementById("age").value = d.age;
+      document.getElementById("family_history").value = String(d.family_history);
+      document.getElementById("duration_weeks").value = d.duration_weeks;
+
+      ["lump", "nipple_changes", "skin_changes", "pain", "size_change"].forEach((key) => {
+        document.getElementById(key).checked = Boolean(r[key]);
+      });
+
+      const banner = document.getElementById("activeBanner");
+      banner.style.display = "block";
+      banner.innerHTML = `<strong>Loaded ${selectedPatient.patient_id.replace("_", " ")}:</strong> ${selectedPatient.clinical_scenario} &bull; <em>Expected Outcome: ${selectedPatient.expected_final_diagnosis}</em>`;
+
+      if (selectedPatient.mammogram_file) {
+        const mImg = document.getElementById("mammoPreview");
+        mImg.src = `/test_patients/${pid}/${selectedPatient.mammogram_file}`;
+        mImg.style.display = "block";
+        document.getElementById("mammoCaption").textContent = `${selectedPatient.mammogram_file} (GT: ${selectedPatient.mammogram_ground_truth})`;
+      }
+
+      if (selectedPatient.histopathology_file) {
+        const hImg = document.getElementById("histoPreview");
+        hImg.src = `/test_patients/${pid}/${selectedPatient.histopathology_file}`;
+        hImg.style.display = "block";
+        document.getElementById("histoCaption").textContent = `${selectedPatient.histopathology_file} (GT: ${selectedPatient.histopathology_ground_truth})`;
+      }
+    }
+
+    function resetWorkflow(clearCaseHeader = true) {
+      selectedPatient = null;
+      caseState = { stage1: null, stage2: null, stage3: null, finalVerdict: null };
+
+      if (clearCaseHeader) {
+        document.getElementById("caseIdInput").value = "";
+        document.getElementById("patientNameInput").value = "";
+      }
+
+      document.querySelectorAll(".patient-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById("activeBanner").style.display = "none";
+
+      ["stage1Result", "stage2Result", "stage3Result"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.style.display = "none";
+        el.className = "result-box";
+      });
+      document.getElementById("finalBanner").style.display = "none";
+
+      if (!document.getElementById("directOverrideToggle").checked) {
+        lockStage("stage2Card", "stage2Badge", "Locked (Requires Stage 1 Referral)");
+        lockStage("stage3Card", "stage3Badge", "Locked (Requires Stage 2 Suspicious Finding ≥ 30%)");
+      }
+
+      document.getElementById("mammoFile").value = "";
+      document.getElementById("histoFile").value = "";
+      ["mammoPreview", "mammoGradcam", "histoPreview", "histoGradcam"].forEach((id) => {
+        document.getElementById(id).style.display = "none";
+      });
+      document.getElementById("mammoCaption").textContent = "Input Scan";
+      document.getElementById("mammoGradcamCaption").textContent = "Grad-CAM Attention";
+      document.getElementById("histoCaption").textContent = "Input Biopsy Slide";
+      document.getElementById("histoGradcamCaption").textContent = "Grad-CAM Attention";
+
+      document.getElementById("age").value = 45;
+      document.getElementById("family_history").value = "false";
+      document.getElementById("duration_weeks").value = 0;
+      ["lump", "nipple_changes", "skin_changes", "pain", "size_change"].forEach((k) => {
+        document.getElementById(k).checked = false;
+      });
+    }
+
+    function unlockStage(cardId, badgeId, label) {
+      document.getElementById(cardId).classList.remove("locked");
+      const badge = document.getElementById(badgeId);
+      badge.textContent = label;
+      badge.classList.add("unlocked");
+    }
+
+    function lockStage(cardId, badgeId, label) {
+      document.getElementById(cardId).classList.add("locked");
+      const badge = document.getElementById(badgeId);
+      badge.textContent = label;
+      badge.classList.remove("unlocked");
+    }
+
+    function previewLocalFile(input, imgId, captionId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = document.getElementById(imgId);
+          img.src = e.target.result;
+          img.style.display = "block";
+          document.getElementById(captionId).textContent = input.files[0].name;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function renderProbabilityMeter(prob, threshold) {
+      const pct = Math.min(100, Math.max(0, prob * 100)).toFixed(2);
+      const color = prob >= threshold ? "#b91c1c" : "#047857";
+      return `
+        <div class="meter">
+          <div class="meter-fill" style="width:${pct}%; background:${color};"></div>
+          <div class="meter-threshold" title="Clinical Threshold: 30%"></div>
+        </div>
+        <p style="font-size:0.8rem; color:#475569;">Predicted Malignancy Probability: <strong>${pct}%</strong> (Clinical Decision Threshold: <strong>30.0%</strong>)</p>
+      `;
+    }
+
+    function renderStage1UI(data) {
+      const box = document.getElementById("stage1Result");
+      box.style.display = "block";
+      box.className = "result-box " + (
+        data.urgency.startsWith("HIGH") ? "danger" :
+        data.urgency === "MODERATE" ? "warn" : "success"
+      );
+      box.innerHTML = `<h4>Triage Urgency: ${data.urgency}</h4><p>${data.recommendation}</p>`;
+
+      if (data.recommend_mammogram) {
+        document.getElementById("finalBanner").style.display = "none";
+        caseState.finalVerdict = null;
+        unlockStage("stage2Card", "stage2Badge", "Unlocked • Diagnostic Mammography Indicated");
+      } else {
+        if (!document.getElementById("directOverrideToggle").checked) {
+          lockStage("stage2Card", "stage2Badge", "Bypassed (Low-Risk Asymptomatic Triage)");
+          lockStage("stage3Card", "stage3Badge", "Bypassed");
+        }
+        const vTitle = "Clinical Pathway Concluded at Stage 1: Routine Screening";
+        const vDesc = "Patient presents with low-risk asymptomatic profile. Diagnostic imaging and invasive biopsy are unnecessary.";
+        caseState.finalVerdict = { title: vTitle, desc: vDesc };
+        showFinalVerdict(vTitle, vDesc);
+      }
+    }
+
+    async function submitStage1() {
+      const inputs = {
+        age: parseInt(document.getElementById("age").value || "0", 10),
+        family_history: document.getElementById("family_history").value === "true",
+        duration_weeks: parseInt(document.getElementById("duration_weeks").value || "0", 10),
+        lump: document.getElementById("lump").checked,
+        nipple_changes: document.getElementById("nipple_changes").checked,
+        skin_changes: document.getElementById("skin_changes").checked,
+        pain: document.getElementById("pain").checked,
+        size_change: document.getElementById("size_change").checked,
+      };
+
+      const res = await fetch("/api/stage1/triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inputs),
+      });
+      const data = await res.json();
+      caseState.stage1 = { inputs, result: data };
+      caseState.stage2 = null;
+      caseState.stage3 = null;
+
+      renderStage1UI(data);
+      await saveCurrentCase(false);
+    }
+
+    function renderStage2UI(data) {
+      const box = document.getElementById("stage2Result");
+      box.style.display = "block";
+      box.className = "result-box " + (data.suspicious ? "danger" : "success");
+      box.innerHTML = `
+        <h4>Stage 2 Verdict: ${data.classification}</h4>
+        ${renderProbabilityMeter(data.probability, data.threshold)}
+        <p>Source: ${data.source}</p>
+      `;
+
+      if (data.original_b64) {
+        const mImg = document.getElementById("mammoPreview");
+        mImg.src = data.original_b64;
+        mImg.style.display = "block";
+        document.getElementById("mammoCaption").textContent = data.source;
+      }
+      if (data.gradcam_b64) {
+        const gImg = document.getElementById("mammoGradcam");
+        gImg.src = data.gradcam_b64;
+        gImg.style.display = "block";
+        document.getElementById("mammoGradcamCaption").textContent = "Grad-CAM Activation Overlay";
+      }
+
+      if (data.recommend_biopsy) {
+        document.getElementById("finalBanner").style.display = "none";
+        caseState.finalVerdict = null;
+        unlockStage("stage3Card", "stage3Badge", "Unlocked • Core Needle Biopsy Indicated");
+      } else {
+        if (!document.getElementById("directOverrideToggle").checked) {
+          lockStage("stage3Card", "stage3Badge", "Bypassed (Cleared on Mammography)");
+        }
+        const vTitle = "Clinical Pathway Concluded at Stage 2: Benign on Imaging (Biopsy Spared)";
+        const vDesc = `Mammography malignancy score (${(data.probability * 100).toFixed(2)}%) is below the 30.0% high-sensitivity cutoff. Invasive tissue biopsy is avoided.`;
+        caseState.finalVerdict = { title: vTitle, desc: vDesc };
+        showFinalVerdict(vTitle, vDesc);
+      }
+    }
+
+    async function submitStage2() {
+      const btn = document.getElementById("btnStage2");
+      btn.disabled = true;
+      btn.textContent = "Running Classifier + Grad-CAM...";
+
+      try {
+        const formData = new FormData();
+        const fileInput = document.getElementById("mammoFile");
+        if (fileInput.files && fileInput.files[0]) {
+          formData.append("file", fileInput.files[0]);
+        } else if (selectedPatient) {
+          formData.append("patient_id", selectedPatient.patient_id);
+        } else {
+          alert("Please upload a mammogram image or select a virtual patient.");
+          return;
+        }
+
+        const res = await fetch("/api/stage2/mammogram", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) { alert(data.detail || "Stage 2 analysis failed."); return; }
+
+        caseState.stage2 = data;
+        caseState.stage3 = null;
+        renderStage2UI(data);
+        await saveCurrentCase(false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Mammography Classifier + Grad-CAM";
+      }
+    }
+
+    function renderStage3UI(data) {
+      const box = document.getElementById("stage3Result");
+      box.style.display = "block";
+      box.className = "result-box " + (data.malignant ? "danger" : "success");
+      const passList = data.tta_passes.map((p) => (p * 100).toFixed(1) + "%").join(" | ");
+      box.innerHTML = `
+        <h4>Stage 3 Histopathology Verdict: ${data.classification}</h4>
+        ${renderProbabilityMeter(data.probability, data.threshold)}
+        <p>5-Pass TTA Scores: [${passList}] &bull; Source: ${data.source}</p>
+      `;
+
+      if (data.original_b64) {
+        const hImg = document.getElementById("histoPreview");
+        hImg.src = data.original_b64;
+        hImg.style.display = "block";
+        document.getElementById("histoCaption").textContent = data.source;
+      }
+      if (data.gradcam_b64) {
+        const gImg = document.getElementById("histoGradcam");
+        gImg.src = data.gradcam_b64;
+        gImg.style.display = "block";
+        document.getElementById("histoGradcamCaption").textContent = "Grad-CAM Activation Overlay";
+      }
+
+      if (data.malignant) {
+        const vTitle = "Final Multidisciplinary Verdict: CONFIRMED MALIGNANT";
+        const vDesc = `Histopathology biopsy confirmed malignancy (${(data.probability * 100).toFixed(2)}% TTA mean score ≥ 30% threshold). Recommend urgent surgical/medical oncology referral.`;
+        caseState.finalVerdict = { title: vTitle, desc: vDesc };
+        showFinalVerdict(vTitle, vDesc);
+      } else {
+        const vTitle = "Final Multidisciplinary Verdict: CONFIRMED BENIGN (Mammogram False Positive Rescued)";
+        const vDesc = `Histopathology biopsy ruled out malignancy (${(data.probability * 100).toFixed(2)}% TTA mean score < 30% threshold), safely overriding the Stage 2 radiology flag.`;
+        caseState.finalVerdict = { title: vTitle, desc: vDesc };
+        showFinalVerdict(vTitle, vDesc);
+      }
+    }
+
+    async function submitStage3() {
+      const btn = document.getElementById("btnStage3");
+      btn.disabled = true;
+      btn.textContent = "Running 5-Pass TTA + Grad-CAM...";
+
+      try {
+        const formData = new FormData();
+        const fileInput = document.getElementById("histoFile");
+        if (fileInput.files && fileInput.files[0]) {
+          formData.append("file", fileInput.files[0]);
+        } else if (selectedPatient) {
+          formData.append("patient_id", selectedPatient.patient_id);
+        } else {
+          alert("Please upload a histopathology slide or select a virtual patient.");
+          return;
+        }
+
+        const res = await fetch("/api/stage3/histopathology", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) { alert(data.detail || "Stage 3 analysis failed."); return; }
+
+        caseState.stage3 = data;
+        renderStage3UI(data);
+        await saveCurrentCase(false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run 5-Pass TTA + Grad-CAM";
+      }
+    }
+
+    function showFinalVerdict(title, desc) {
+      const banner = document.getElementById("finalBanner");
+      document.getElementById("finalTitle").textContent = title;
+      document.getElementById("finalDesc").textContent = desc;
+      banner.style.display = "flex";
+    }
+
+    function printClinicalReport() {
+      const cid = document.getElementById("caseIdInput").value.trim()
+        || (selectedPatient ? selectedPatient.patient_id : "UNASSIGNED-WALKIN");
+      const pname = document.getElementById("patientNameInput").value.trim() || "De-identified Patient";
+      const timestamp = new Date().toLocaleString();
+
+      let s1Html = "<p><em>Stage 1 bypassed via direct clinical referral override.</em></p>";
+      if (caseState.stage1) {
+        const i = caseState.stage1.inputs;
+        const r = caseState.stage1.result;
+        const activeSymptoms = [];
+        if (i.lump) activeSymptoms.push("New/hard/painless breast or axillary lump");
+        if (i.nipple_changes) activeSymptoms.push("Nipple inversion or unexpected discharge");
+        if (i.skin_changes) activeSymptoms.push("Skin dimpling, puckering, erythema, or peau d'orange");
+        if (i.pain) activeSymptoms.push("Persistent non-cyclical breast pain");
+        if (i.size_change) activeSymptoms.push("Sudden/unexplained change in breast size or shape");
+        const symList = activeSymptoms.length ? activeSymptoms.join("; ") : "None reported (Asymptomatic)";
+
+        s1Html = `
+          <p><strong>Age:</strong> ${i.age} yrs &nbsp;|&nbsp; <strong>Family History / BRCA:</strong> ${i.family_history ? "Yes" : "No"} &nbsp;|&nbsp; <strong>Duration:</strong> ${i.duration_weeks} week(s)</p>
+          <p><strong>Reported Symptoms:</strong> ${symList}</p>
+          <p><strong>Triage Urgency:</strong> ${r.urgency}</p>
+          <p><strong>Clinical Guidance:</strong> ${r.recommendation.replace(/\n/g, " ")}</p>
+        `;
+      }
+
+      let s2Html = "<p><em>Stage 2 mammography not indicated / not performed.</em></p>";
+      if (caseState.stage2) {
+        const s2 = caseState.stage2;
+        s2Html = `
+          <p><strong>Verdict:</strong> ${s2.classification} &nbsp;|&nbsp; <strong>Predicted Probability:</strong> ${(s2.probability * 100).toFixed(2)}% (Threshold: 30.0%) &nbsp;|&nbsp; <strong>Scan:</strong> ${s2.source}</p>
+          <div class="rep-images">
+            ${s2.original_b64 ? `<div class="rep-img-box"><img src="${s2.original_b64}" /><span>Mammogram ROI (300&times;300)</span></div>` : ""}
+            ${s2.gradcam_b64 ? `<div class="rep-img-box"><img src="${s2.gradcam_b64}" /><span>Grad-CAM Saliency Map</span></div>` : ""}
+          </div>
+        `;
+      }
+
+      let s3Html = "<p><em>Stage 3 histopathology biopsy not indicated / not performed.</em></p>";
+      if (caseState.stage3) {
+        const s3 = caseState.stage3;
+        const passes = s3.tta_passes.map((p) => (p * 100).toFixed(1) + "%").join(" | ");
+        s3Html = `
+          <p><strong>Verdict:</strong> ${s3.classification} &nbsp;|&nbsp; <strong>5-Pass TTA Mean Score:</strong> ${(s3.probability * 100).toFixed(2)}% (Threshold: 30.0%)</p>
+          <p><strong>Individual TTA Passes:</strong> [${passes}] &nbsp;|&nbsp; <strong>Slide:</strong> ${s3.source}</p>
+          <div class="rep-images">
+            ${s3.original_b64 ? `<div class="rep-img-box"><img src="${s3.original_b64}" /><span>Histopathology Slide (224&times;224)</span></div>` : ""}
+            ${s3.gradcam_b64 ? `<div class="rep-img-box"><img src="${s3.gradcam_b64}" /><span>Grad-CAM Saliency Map</span></div>` : ""}
+          </div>
+        `;
+      }
+
+      const vTitle = caseState.finalVerdict ? caseState.finalVerdict.title : "Evaluation In Progress";
+      const vDesc = caseState.finalVerdict ? caseState.finalVerdict.desc : "Complete remaining gated stages for final disposition.";
+
+      document.getElementById("printableReport").innerHTML = `
+        <div class="rep-header">
+          <div>
+            <h1>Tri-Modal Breast Cancer Clinical Decision Support Report</h1>
+            <p>High-Sensitivity Diagnostic Pipeline (0.30 Decision Threshold &bull; EfficientNetV2B0 + Grad-CAM)</p>
+          </div>
+          <div style="text-align:right; font-size:9pt;">
+            <strong>Generated:</strong> ${timestamp}
+          </div>
+        </div>
+
+        <div class="rep-meta">
+          <div><strong>Case ID / MRN:</strong><br/>${cid}</div>
+          <div><strong>Patient Identifier:</strong><br/>${pname}</div>
+          <div><strong>Workflow Status:</strong><br/>${computeWorkflowStatus()}</div>
+          <div><strong>Decision Cutoff:</strong><br/>30.0% (High-Recall Mode)</div>
+        </div>
+
+        <div class="rep-section">
+          <h2>Stage 1: Clinical Symptom &amp; Risk Triage</h2>
+          ${s1Html}
+        </div>
+
+        <div class="rep-section">
+          <h2>Stage 2: Diagnostic Mammography Screening</h2>
+          ${s2Html}
+        </div>
+
+        <div class="rep-section">
+          <h2>Stage 3: Histopathology Biopsy Confirmation (5-Pass TTA)</h2>
+          ${s3Html}
+        </div>
+
+        <div class="rep-verdict">
+          <strong>${vTitle}</strong>
+          <p style="margin:6px 0 0;">${vDesc}</p>
+        </div>
+
+        <div class="rep-footer">
+          <span>Decision-support output intended to assist qualified clinical interpretation.</span>
+          <span>Attending Clinician Signature: _______________________</span>
+        </div>
+      `;
+
+      window.print();
+    }
+
+    loadPatients();
+    refreshCasesQueue();
+  </script>
+</body>
+</html>
